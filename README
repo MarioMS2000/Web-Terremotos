@@ -1,0 +1,77 @@
+# 🌍 Web de Terremotos
+
+Aplicación web que muestra terremotos en tiempo real usando la API de USGS, con mapas interactivos creados con Leaflet y sistema de usuarios con Firebase.
+
+## ✨ Funcionalidades
+
+- Visualización de terremotos en un mapa principal.
+- Segundo mapa con filtros por:
+  - magnitud mínima
+  - fecha de inicio
+  - fecha de fin
+- Registro e inicio de sesión con Firebase Authentication.
+- Guardado de terremotos favoritos en Firebase Firestore.
+- Cambio de vista en el mapa 1:
+  - terremotos de la API
+  - terremotos favoritos del usuario
+
+## 🛠️ Tecnologías usadas
+
+- HTML5
+- CSS3
+- JavaScript
+- Leaflet 🗺️
+- Firebase Authentication 🔐
+- Firebase Firestore ☁️
+- API de terremotos de USGS 🌎
+
+## 📁 Estructura del proyecto
+
+```bash
+/
+├── index.html
+├── style.css
+└── script.js
+
+## ⚙️ Cómo funciona
+
+### 📄 index.html
+
+Contiene la estructura de la página:
+
+- 🧭 Cabecera
+- 🔐 Sección de autenticación
+- 🔄 Botones para cambiar la vista del mapa
+- 🎛️ Formulario de filtros
+- 🗺️ Dos mapas interactivos
+
+### 🎨 style.css
+
+Define el diseño visual de la aplicación:
+
+- 🎨 Colores de la aplicación
+- 🧾 Tarjetas de contenido
+- 🔘 Botones
+- 📱 Distribución responsive
+- 🗺️ Tamaño de los mapas
+
+### 🧠 script.js
+
+Contiene toda la lógica:
+
+- 🔥 Inicialización de Firebase
+- 🗺️ Creación de mapas con Leaflet
+- 🌍 Carga de terremotos desde la API
+- 🎛️ Filtrado de terremotos
+- 🔐 Autenticación de usuarios
+- ⭐ Guardado y eliminación de favoritos
+
+## 🌐 APIs utilizadas
+
+### 🌍 API principal de terremotos
+
+https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_week.geojson
+
+### 🎛️ API de terremotos con filtros
+
+https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson

@@ -23,17 +23,29 @@
             <p id="textoVistaMapa1">Mostrando terremotos de la API en el mapa 1.</p>
         </section>
 
-        <section class="acciones-mapa1">
-            <button id="btnMostrarApi" type="button">Mostrar terremotos API</button>
-            <button id="btnMostrarFavoritos" type="button">Mostrar favoritos</button>
-        </section>
-
         <section class="auth-section">
-            <button id="btnLogin" type="button">Iniciar sesión con Google</button>
+            <input type="email" id="emailUsuario" placeholder="Correo electrónico" />
+            <input type="password" id="passwordUsuario" placeholder="Contraseña" />
+
+            <button id="btnRegistro" type="button">Registrarse</button>
+            <button id="btnLoginEmail" type="button">Iniciar sesión</button>
+
             <button id="btnLogout" type="button">Cerrar sesión</button>
+
             <p id="estadoUsuario">No autenticado</p>
         </section>
-        
+
+        <section class="controls">
+            <h2 class="visually-hidden">Controles</h2>
+
+            <div class="vista-botones">
+                <button id="btnMostrarApi" type="button">Mostrar terremotos de la API</button>
+                <button id="btnMostrarFavoritos" type="button">Mostrar favoritos</button>
+            </div>
+
+            <p id="textoVistaMapa1">Mostrando terremotos de la API en el mapa 1.</p>
+        </section>
+
         <section class="maps-section">
             <article class="map-card">
                 <h2>Mapa 1 - Todos los terremotos</h2>
