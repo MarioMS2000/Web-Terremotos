@@ -15,10 +15,10 @@ const auth = firebase.auth();//da acceso al módulo de autenticación del proyec
 //fuente de datos principal de la app
 //guardamos la dirección de la API -> la creo aqui ya que si tengo que cambiar la dirección, solo lo cambio aqui y se cambiaría en los demás lugares en los que aparece esta variable
 const TERREMOTOS_URL =
-    "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_week.geojson";
+    "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_week.geojson";//Url terremotos ultima semana
 
 const TERREMOTOS_FILTRO_URL =
-    "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson";
+    "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson";//Url API filtrada
 
 //variables globales que necesitaremos en distintas funciones
 //creo las variables globales del mapa -> ya que las voy a usar en más de una función
@@ -38,17 +38,17 @@ let terremotosApiCache = []; //guarda en memoria los terremotos de la API para p
 
 //punto de entrada de la aplicación
 document.addEventListener("DOMContentLoaded", () => { // DOMContentLoaded -> Cuando el HTML ya se ha cargado y el DOM ya existe, ejecuta este código.
-    //primero creo mapas -> se prepara la interfaz
+    //Creo mapas -> se prepara la interfaz
     initMaps();
-    //llamamos a la función que inicializa los filtros
+    //Prepara el formulario de filtros
     initFiltros();
-    //inicializar los botones que cambian la vista del mapa
+    //Prepara toda la autenticación
     initAuth();
-    //inicializar los botones que cambian la vista del mapa
+    //Configura botones para cambiar entre API y favoritos
     initBotonesVista();
-    //inicializa los eventos de los botones que aparecen dentro de los popups de Leaflet
+    //Configura los clics de los botones dentro de los popups
     initEventosPopup();//sirve para que los botones del popup “funcionen” aunque hayan sido creados después dinámicamente.
-    //luego llamo a esta función que trae los datos
+    //Pide los terremotos a la API y los pinta
     cargarTerremotos();
     
 });
@@ -78,20 +78,22 @@ function initFiltros() {
 
     if (!formulario) {
         console.error("No se encontró el formulario de filtros");
-        return;
+        return;// Aquí sales de la función si el formulario no existe
     }
 
     formulario.addEventListener("submit", (event) => {
-        event.preventDefault();
+        event.preventDefault();// Para evitar que se recargue por defecto, evita fallos
 
         const magnitud = document.getElementById("magnitud").value;
         const fechaInicio = document.getElementById("fechaInicio").value;
         const fechaFin = document.getElementById("fechaFin").value;
 
+        // Verificamos que la fecha de inicio sea posterior a la de fin
         if (fechaInicio && fechaFin && fechaInicio > fechaFin) {
             alert("La fecha de inicio no puede ser mayor que la fecha final");
             return;
         }
+        // Si todo esta bien llamamos a esta función, que hace la petición filtrada
         cargarTerremotosFiltrados(magnitud, fechaInicio, fechaFin);
     });
 }
@@ -142,6 +144,7 @@ async function cargarTerremotos() {
 //pedir terremotos filtrados para el mapa 2
 async function cargarTerremotosFiltrados(magnitud, fechaInicio, fechaFin) {
     try {
+        // Primero construye la URL final con parámetros
         const url = construirUrlFiltros(magnitud, fechaInicio, fechaFin);
         const response = await fetch(url);
 
@@ -152,7 +155,7 @@ async function cargarTerremotosFiltrados(magnitud, fechaInicio, fechaFin) {
         const data = await response.json();
         const terremotos = data.features || [];
 
-        //en el mapa 2 siempre mostramos resultados de API filtrados
+        //en el mapa 2 siempre mostramos resultados de API filtrados | modoPopup = "api" (qué tipo de botones tendrá el popup)
         pintarTerremotosEnMapa(terremotos, marcadoresCapaMap2, "api");
 
     } catch (error) {
@@ -205,14 +208,15 @@ function pintarTerremotosEnMapa(listaTerremotos, grupoMarcadores, modoPopup = "a
 
         if (!coordenadas) return;
         //separar longitud y latitud
-        //importante: Leaflet usa [latitud,longitud]
+        //la API te lo da asi [longitud, latitud, profundidad] entonces invertimos el orden
+        //importante: Leaflet usa [latitud,longitud] 
         const longitud = coordenadas[0];
         const latitud = coordenadas[1];
 
 
         //obtener la magnitud del terremoto
         const magnitud = obtenerMagnitudTerremoto(terremoto);
-        //obtener el color según la magnitud usando nuestra función
+        //obtener el color según la magnitud
         const color = obtenerColorPorMagnitud(magnitud);
 
         //crear marcador tipo círculo (circleMarker permite personalizar color)
@@ -313,11 +317,13 @@ function crearPopupContent(terremoto, modoPopup = "api") {
     const mag = props.mag ?? "No disponible";
     const magType = props.magType || "";
 
+    //sacamos el Id del terremoto
     const earthquakeId = obtenerIdTerremoto(terremoto);
 
-    //si el terremoto ya está en favoritos del usuario actual
+    //comprueba si el terremoto ya está en favoritos del usuario actual
     const yaEsFavorito = favoritosCache.some(fav => fav.earthquakeId === earthquakeId);
 
+    //variable donde se pondrá el botón correspondiente
     let accionesHtml = "";
 
     //si estamos viendo la API, el popup mostrará botón para añadir a favoritos
@@ -346,8 +352,9 @@ function crearPopupContent(terremoto, modoPopup = "api") {
                 </button>
             </div>
         `;
+        //data-earthquake-id guarda el id dentro del botón para recuperarlo al hacer click.
     }
-
+    //devuelve el HTML completo del popup
     return `
         <div>
             <h3>${title}</h3>
@@ -512,7 +519,7 @@ function initAuth() {
 
 
     //ESCUCHAR ESTADO LOGIN
-    //esta función se ejecuta automáticamente cada vez que cambia el estado de autenticación
+    //esta función se ejecuta automáticamente con Fierbase cada vez que cambia el estado de autenticación
     //es decir:
     // - cuando alguien inicia sesión
     // - cuando alguien se registra (y Firebase lo deja autenticado)
@@ -558,7 +565,7 @@ function initAuth() {
             favoritosCache = [];
 
             //si el usuario estaba viendo favoritos y cierra sesión,
-            //por seguridad y coherencia volvemos automáticamente a la vista API
+            //por seguridad volvemos automáticamente a la vista API
             if (modoVistaMapa1 === "favoritos") {
                 modoVistaMapa1 = "api";
             }
@@ -591,12 +598,14 @@ function initBotonesVista() {
     });
 }
 
+/*Cambia el modo.
+Pinta terremotos de la cache.
+Actualiza texto de estado.*/
 function mostrarTerremotosApiEnMapa1() {
     modoVistaMapa1 = "api";
     pintarTerremotosEnMapa(terremotosApiCache, marcadoresCapaMap1, "api");
     actualizarTextoVista("Mostrando terremotos de la API en el mapa 1.");
 }
-
 function mostrarFavoritosEnMapa1() {
     modoVistaMapa1 = "favoritos";
     pintarTerremotosEnMapa(favoritosCache, marcadoresCapaMap1, "favoritos");
@@ -615,7 +624,7 @@ function initEventosPopup() {
     document.addEventListener("click", async (event) => {
         //botón añadir a favoritos
         if (event.target.classList.contains("btn-favorito")) {
-            const earthquakeId = event.target.dataset.earthquakeId;
+            const earthquakeId = event.target.dataset.earthquakeId;//Guarda el id en el boton al clicar
             await guardarFavoritoDesdePopup(earthquakeId);
         }
 
@@ -632,7 +641,7 @@ function buscarTerremotoEnApiPorId(earthquakeId) {
     return terremotosApiCache.find(terremoto => obtenerIdTerremoto(terremoto) === earthquakeId);
 }
 
- //guardar favorito
+//guardar favorito
 async function guardarFavoritoDesdePopup(earthquakeId) {
     try {
         //comprobar autenticación
@@ -689,17 +698,19 @@ async function guardarFavoritoDesdePopup(earthquakeId) {
 //cargar favoritos del usuario actual
 async function cargarFavoritosUsuario() {
     try {
+        //si no hay usuario, limpia cache y termina
         if (!usuarioActual) {
             favoritosCache = [];
             return;
         }
 
+        //consulta Firestore
         const snapshot = await db
-            .collection("favoritos")
-            .where("uid", "==", usuarioActual.uid)
+            .collection("favoritos")//colección favoritos
+            .where("uid", "==", usuarioActual.uid)//solo documentos cuyo uid coincide con el usuario autenticado
             .get();
 
-        favoritosCache = snapshot.docs.map(doc => doc.data());
+        favoritosCache = snapshot.docs.map(doc => doc.data());//convierte los documentos a objetos JS y los guarda en la cache
 
     } catch (error) {
         console.error("Error al cargar favoritos:", error);
@@ -714,11 +725,11 @@ async function eliminarFavorito(earthquakeId) {
             return;
         }
 
-        const docId = `${usuarioActual.uid}_${earthquakeId}`;
+        const docId = `${usuarioActual.uid}_${earthquakeId}`;//reconstruye el id del documento
 
-        await db.collection("favoritos").doc(docId).delete();
+        await db.collection("favoritos").doc(docId).delete();//borra el documento en Firestore
 
-        //actualizamos cache local
+        //actualiza la cache local quitando ese favorito
         favoritosCache = favoritosCache.filter(
             fav => fav.earthquakeId !== earthquakeId
         );
